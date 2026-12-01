@@ -1,0 +1,6 @@
+{
+  "name": "BUILDWISE — Nigerian Building Materials Marketplace & Price Intelligence",
+  "description": "Discover building materials, compare supplier prices, track material price trends, and estimate construction costs across Nigeria with BUILDWISE.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
