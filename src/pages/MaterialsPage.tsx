@@ -149,7 +149,7 @@ export function MaterialsPage() {
       <div className="mt-6 rounded-2xl border border-[#EAE5DA] bg-white p-4 sm:p-5 space-y-4">
         <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-12">
           {/* Search */}
-          <div className="relative lg:col-span-4">
+          <div className="relative lg:col-span-5">
             <Search className="pointer-events-none absolute left-3.5 top-1/2 z-[2] h-4 w-4 -translate-y-1/2 text-[#6C7480]" />
             <input
               type="search"
@@ -168,7 +168,7 @@ export function MaterialsPage() {
           </div>
 
           {/* Category */}
-          <div className="lg:col-span-2">
+          <div className="lg:col-span-3">
             <select
               value={selectedCategory}
               onChange={(e) => setSelectedCategory(e.target.value)}
@@ -201,15 +201,6 @@ export function MaterialsPage() {
             </select>
           </div>
 
-          {/* Cascading Nigerian Location Selector */}
-          <div className="lg:col-span-2">
-            <LocationSelector
-              value={selectedLocation}
-              onChange={setSelectedLocation}
-              variant="field"
-            />
-          </div>
-
           {/* Sort */}
           <div className="lg:col-span-2">
             <select
@@ -225,47 +216,58 @@ export function MaterialsPage() {
           </div>
         </div>
 
-        {/* Category Tabs + Local Availability Filter */}
-        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex items-center gap-2 overflow-x-auto pb-1">
-            <SlidersHorizontal className="h-4 w-4 shrink-0 text-[#6C7480]" />
-            <button
-              type="button"
-              onClick={() => setSelectedCategory('all')}
-              className={`rounded-lg px-3 py-1.5 text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer ${
-                selectedCategory === 'all'
-                  ? 'bg-[#292D32] text-white'
-                  : 'bg-[#F7F4EC] text-[#525866] hover:text-[#292D32]'
-              }`}
-            >
-              All
-            </button>
-            {MATERIAL_CATEGORIES.map((cat) => (
-              <button
-                key={cat.slug}
-                type="button"
-                onClick={() => setSelectedCategory(cat.slug)}
-                className={`rounded-lg px-3 py-1.5 text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer ${
-                  selectedCategory === cat.slug
-                    ? 'bg-[#F6C945] text-[#292D32]'
-                    : 'bg-[#F7F4EC] text-[#525866] hover:text-[#292D32]'
-                }`}
-              >
-                {cat.name}
-              </button>
-            ))}
+        {/* Location Dropdowns + Local Availability Toggle */}
+        <div className="flex flex-col gap-3 border-t border-[#F3EFE4] pt-3 lg:flex-row lg:items-center lg:justify-between">
+          <div className="w-full lg:w-auto lg:min-w-[420px]">
+            <LocationSelector
+              value={selectedLocation}
+              onChange={setSelectedLocation}
+              variant="field"
+            />
           </div>
 
-          <label className="inline-flex items-center gap-2 text-xs font-semibold text-[#292D32] whitespace-nowrap shrink-0 cursor-pointer">
+          <label className="inline-flex items-start sm:items-center gap-2 text-xs font-semibold text-[#292D32] whitespace-normal sm:whitespace-nowrap cursor-pointer">
             <input
               type="checkbox"
               checked={onlyLocalAvailable}
               onChange={(e) => setOnlyLocalAvailable(e.target.checked)}
-              className="h-4 w-4 accent-[#38A875]"
+              className="mt-0.5 sm:mt-0 h-4 w-4 shrink-0 accent-[#38A875]"
             />
-            Only show items with local quotes in{' '}
-            {formatSelectedLocation(selectedLocation)}
+            <span>
+              Only show items with local quotes in{' '}
+              {formatSelectedLocation(selectedLocation)}
+            </span>
           </label>
+        </div>
+
+        {/* Category Tabs */}
+        <div className="flex items-center gap-2 overflow-x-auto pb-1 min-w-0">
+          <SlidersHorizontal className="h-4 w-4 shrink-0 text-[#6C7480]" />
+          <button
+            type="button"
+            onClick={() => setSelectedCategory('all')}
+            className={`rounded-lg px-3 py-1.5 text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer ${
+              selectedCategory === 'all'
+                ? 'bg-[#292D32] text-white'
+                : 'bg-[#F7F4EC] text-[#525866] hover:text-[#292D32]'
+            }`}
+          >
+            All
+          </button>
+          {MATERIAL_CATEGORIES.map((cat) => (
+            <button
+              key={cat.slug}
+              type="button"
+              onClick={() => setSelectedCategory(cat.slug)}
+              className={`rounded-lg px-3 py-1.5 text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer ${
+                selectedCategory === cat.slug
+                  ? 'bg-[#F6C945] text-[#292D32]'
+                  : 'bg-[#F7F4EC] text-[#525866] hover:text-[#292D32]'
+              }`}
+            >
+              {cat.name}
+            </button>
+          ))}
         </div>
       </div>
 

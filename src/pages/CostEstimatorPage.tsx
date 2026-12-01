@@ -183,7 +183,7 @@ export function CostEstimatorPage() {
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Button
             variant="outline"
             size="sm"
@@ -209,7 +209,7 @@ export function CostEstimatorPage() {
 
       {/* Project Setup Controls */}
       <div className="mt-6 grid grid-cols-1 gap-5 rounded-2xl border border-[#EAE5DA] bg-white p-6 md:grid-cols-12">
-        <div className="md:col-span-5">
+        <div className="md:col-span-4">
           <label className="block text-xs font-semibold text-[#5A626E]">
             1. Select Project Type
           </label>
@@ -249,7 +249,7 @@ export function CostEstimatorPage() {
           </p>
         </div>
 
-        <div className="md:col-span-4">
+        <div className="md:col-span-5">
           <label className="block text-xs font-semibold text-[#5A626E]">
             3. Building Site Location (State / LGA / Area)
           </label>

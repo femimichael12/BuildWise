@@ -85,21 +85,21 @@ export function MaterialDetailPage() {
     <div className="mx-auto max-w-[1380px] px-4 py-10 sm:px-6 lg:px-8">
       {/* Breadcrumb */}
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2 text-xs font-medium text-[#5A626E]">
+        <div className="flex flex-wrap items-center gap-2 min-w-0 text-xs font-medium text-[#5A626E]">
           <Link
             to="/materials"
-            className="inline-flex items-center gap-1.5 hover:text-[#292D32]"
+            className="inline-flex items-center gap-1.5 hover:text-[#292D32] whitespace-nowrap"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             Back to Materials
           </Link>
           <span aria-hidden="true">/</span>
-          <span>{material.categoryName}</span>
+          <span className="whitespace-nowrap">{material.categoryName}</span>
           <span aria-hidden="true">/</span>
           <span className="text-[#292D32] truncate">{material.name}</span>
         </div>
 
-        <div className="w-full sm:w-64">
+        <div className="w-full sm:w-auto">
           <LocationSelector
             value={selectedLocation}
             onChange={setSelectedLocation}

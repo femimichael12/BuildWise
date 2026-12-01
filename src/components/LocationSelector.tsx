@@ -1,19 +1,12 @@
-import { useMemo, useState } from 'react';
-import {
-  ChevronDown,
-  MapPin,
-  RotateCcw,
-  Search,
-  X,
-} from 'lucide-react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { Check, ChevronDown, MapPin } from 'lucide-react';
 import {
   NIGERIAN_STATES,
   SelectedLocation,
-  formatSelectedLocation,
   getAreasForLga,
   getLgasForState,
 } from '../data/nigeriaLocations';
-import { Button } from './ui/Button';
 
 interface LocationSelectorProps {
   value: SelectedLocation;
@@ -22,12 +15,14 @@ interface LocationSelectorProps {
   labelPrefix?: string;
 }
 
-interface SearchHit {
-  state: string;
-  lga: string | null;
-  area: string | null;
-  displayLabel: string;
-  levelLabel: string;
+type OpenMenu = 'state' | 'lga' | 'area' | null;
+
+interface DropdownCoords {
+  top?: number;
+  bottom?: number;
+  left: number;
+  width: number;
+  maxHeight: number;
 }
 
 export function LocationSelector({
@@ -36,325 +31,423 @@ export function LocationSelector({
   variant = 'field',
   labelPrefix = 'Deliver to:',
 }: LocationSelectorProps) {
-  const [open, setOpen] = useState(false);
-  const [draft, setDraft] = useState<SelectedLocation>(value);
-  const [searchQuery, setSearchQuery] = useState('');
+  const [openMenu, setOpenMenu] = useState<OpenMenu>(null);
+  const [coords, setCoords] = useState<DropdownCoords | null>(null);
 
-  const handleOpen = () => {
-    setDraft(value);
-    setSearchQuery('');
-    setOpen(true);
-  };
+  const containerRef = useRef<HTMLDivElement>(null);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+  const stateBtnRef = useRef<HTMLButtonElement>(null);
+  const lgaBtnRef = useRef<HTMLButtonElement>(null);
+  const areaBtnRef = useRef<HTMLButtonElement>(null);
 
-  const lgasForDraftState = useMemo(
-    () => getLgasForState(draft.state),
-    [draft.state]
+  const lgasForCurrentState = useMemo(
+    () => (value.state ? getLgasForState(value.state) : []),
+    [value.state]
   );
 
-  const areasForDraftLga = useMemo(
-    () => (draft.lga ? getAreasForLga(draft.state, draft.lga) : []),
-    [draft.state, draft.lga]
+  const areasForCurrentLga = useMemo(
+    () =>
+      value.state && value.lga ? getAreasForLga(value.state, value.lga) : [],
+    [value.state, value.lga]
   );
 
-  // Instant search across all 37 states, 774 LGAs, and Areas
-  const searchResults = useMemo<SearchHit[]>(() => {
-    const q = searchQuery.trim().toLowerCase();
-    if (q.length < 2) return [];
+  const shortStateLabel = value.state.startsWith('Federal Capital Territory')
+    ? 'FCT Abuja'
+    : value.state;
 
-    const hits: (SearchHit & { rank: number })[] = [];
+  const computeCoords = useCallback((menu: OpenMenu): DropdownCoords | null => {
+    if (!menu) return null;
+    const btn =
+      menu === 'state'
+        ? stateBtnRef.current
+        : menu === 'lga'
+        ? lgaBtnRef.current
+        : areaBtnRef.current;
 
-    for (const st of NIGERIAN_STATES) {
-      const stLower = st.name.toLowerCase();
-      if (stLower.includes(q)) {
-        hits.push({
-          state: st.name,
-          lga: null,
-          area: null,
-          displayLabel: st.name,
-          levelLabel: 'State',
-          rank: stLower === q ? 0 : stLower.startsWith(q) ? 1 : 3,
-        });
-      }
-      for (const lga of st.lgas) {
-        const lgaLower = lga.name.toLowerCase();
-        if (lgaLower.includes(q)) {
-          hits.push({
-            state: st.name,
-            lga: lga.name,
-            area: null,
-            displayLabel: `${lga.name}, ${st.name}`,
-            levelLabel: 'LGA',
-            rank: lgaLower === q ? 0 : lgaLower.startsWith(q) ? 1 : 4,
-          });
-        }
-        for (const area of lga.areas) {
-          const areaLower = area.toLowerCase();
-          if (areaLower.includes(q)) {
-            hits.push({
-              state: st.name,
-              lga: lga.name,
-              area,
-              displayLabel: `${area} (${lga.name}, ${st.name})`,
-              levelLabel: 'Area',
-              rank: areaLower === q ? 0 : areaLower.startsWith(q) ? 2 : 5,
-            });
-          }
-        }
-      }
+    if (!btn) return null;
+    const rect = btn.getBoundingClientRect();
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const edgePad = 12;
+
+    const desiredWidth = Math.max(rect.width, vw < 640 ? 240 : 230);
+    const width = Math.min(desiredWidth, vw - edgePad * 2);
+    const left = Math.max(edgePad, Math.min(rect.left, vw - width - edgePad));
+
+    const spaceBelow = vh - rect.bottom - edgePad;
+    const spaceAbove = rect.top - edgePad;
+
+    if (spaceBelow >= 190 || spaceBelow >= spaceAbove) {
+      return {
+        top: rect.bottom + 6,
+        left,
+        width,
+        maxHeight: Math.min(296, Math.max(150, spaceBelow)),
+      };
     }
 
-    hits.sort((a, b) => a.rank - b.rank || a.displayLabel.localeCompare(b.displayLabel));
-    return hits.slice(0, 12);
-  }, [searchQuery]);
+    return {
+      bottom: vh - rect.top + 6,
+      left,
+      width,
+      maxHeight: Math.min(296, Math.max(150, spaceAbove)),
+    };
+  }, []);
 
-  const handleConfirm = () => {
-    onChange(draft);
-    setOpen(false);
+  const toggleMenu = (menu: Exclude<OpenMenu, null>) => {
+    if (openMenu === menu) {
+      setOpenMenu(null);
+      return;
+    }
+    setCoords(computeCoords(menu));
+    setOpenMenu(menu);
   };
 
-  const handleClear = () => {
-    setDraft({ state: draft.state, lga: null, area: null });
-    setSearchQuery('');
-  };
+  useEffect(() => {
+    if (!openMenu) return;
 
-  const formatted = formatSelectedLocation(value);
+    const update = () => {
+      setCoords(computeCoords(openMenu));
+    };
+
+    const handlePointerDown = (e: PointerEvent) => {
+      const target = e.target as Node;
+      if (
+        containerRef.current?.contains(target) ||
+        dropdownRef.current?.contains(target)
+      ) {
+        return;
+      }
+      setOpenMenu(null);
+    };
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setOpenMenu(null);
+      }
+    };
+
+    const handleScroll = (e: Event) => {
+      if (dropdownRef.current?.contains(e.target as Node)) {
+        return;
+      }
+      update();
+    };
+
+    window.addEventListener('resize', update);
+    window.addEventListener('scroll', handleScroll, true);
+    document.addEventListener('pointerdown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      window.removeEventListener('resize', update);
+      window.removeEventListener('scroll', handleScroll, true);
+      document.removeEventListener('pointerdown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [openMenu, computeCoords]);
+
+  const isNavbar = variant === 'navbar';
+
+  const triggerBase = isNavbar
+    ? 'inline-flex h-9 items-center justify-between gap-1 rounded-xl border bg-white px-2.5 text-xs font-medium text-[#292D32] transition-colors cursor-pointer'
+    : 'inline-flex h-11 items-center justify-between gap-1.5 rounded-xl border bg-[#FFFDF7] px-3 text-sm font-medium text-[#292D32] hover:bg-white transition-colors cursor-pointer';
+
+  const getBorderClass = (active: boolean) =>
+    active
+      ? 'border-[#4D91E8] bg-white ring-2 ring-[#4D91E8]/15'
+      : 'border-[#DFD9CC] hover:border-[#C9C1B0]';
 
   return (
     <>
-      {variant === 'navbar' ? (
-        <button
-          type="button"
-          onClick={handleOpen}
-          aria-label={`Change location, currently ${formatted}`}
-          className="inline-flex h-9 max-w-[148px] sm:max-w-[220px] items-center gap-1.5 rounded-xl border border-[#DFD9CC] bg-white px-2.5 sm:px-3 text-xs font-medium text-[#292D32] hover:border-[#C9C1B0] hover:bg-[#FFFDF7] transition-colors cursor-pointer"
-        >
-          <MapPin className="h-3.5 w-3.5 text-[#F47745] shrink-0" />
-          <span className="text-[#6C7480] whitespace-nowrap hidden sm:inline">
+      <div
+        ref={containerRef}
+        className={
+          isNavbar
+            ? 'flex flex-wrap items-center gap-1.5'
+            : 'flex flex-wrap items-center gap-2 w-full'
+        }
+      >
+        {isNavbar && labelPrefix && (
+          <span className="hidden 2xl:inline text-xs font-medium text-[#6C7480] whitespace-nowrap">
             {labelPrefix}
           </span>
-          <span className="font-semibold text-[#292D32] truncate">
-            {formatted}
-          </span>
-          <ChevronDown className="h-3.5 w-3.5 text-[#6C7480] shrink-0" />
-        </button>
-      ) : (
+        )}
+
+        {/* Level 1: State / FCT Dropdown Trigger */}
         <button
+          ref={stateBtnRef}
           type="button"
-          onClick={handleOpen}
-          aria-label={`Select location, currently ${formatted}`}
-          className="flex h-11 w-full items-center justify-between gap-2 rounded-xl border border-[#DFD9CC] bg-[#FFFDF7] px-3.5 text-left text-sm font-medium text-[#292D32] hover:border-[#4D91E8] hover:bg-white transition-colors cursor-pointer"
+          onClick={() => toggleMenu('state')}
+          aria-haspopup="listbox"
+          aria-expanded={openMenu === 'state'}
+          aria-label={`Select state, currently ${value.state}`}
+          className={`${triggerBase} ${getBorderClass(openMenu === 'state')} ${
+            isNavbar
+              ? 'max-w-[138px]'
+              : 'flex-1 min-w-[125px]'
+          }`}
         >
-          <span className="flex items-center gap-2 min-w-0">
-            <MapPin className="h-4 w-4 text-[#F47745] shrink-0" />
-            <span className="truncate">{formatted}</span>
+          <span className="flex items-center gap-1.5 min-w-0">
+            <MapPin
+              className={`${
+                isNavbar ? 'h-3.5 w-3.5' : 'h-4 w-4'
+              } text-[#F47745] shrink-0`}
+            />
+            <span className="font-semibold truncate">{shortStateLabel}</span>
           </span>
-          <ChevronDown className="h-4 w-4 text-[#6C7480] shrink-0" />
+          <ChevronDown
+            className={`${
+              isNavbar ? 'h-3.5 w-3.5' : 'h-4 w-4'
+            } text-[#6C7480] shrink-0 transition-transform ${
+              openMenu === 'state' ? 'rotate-180' : ''
+            }`}
+          />
         </button>
-      )}
 
-      {/* Cascading Location Selector Panel Modal */}
-      {open && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#292D32]/45 p-4 backdrop-blur-[2px]"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Select Nigerian Location"
-        >
-          <div className="w-full max-w-xl overflow-hidden rounded-2xl border border-[#EAE5DA] bg-white shadow-xl">
-            {/* Modal Header */}
-            <div className="flex items-center justify-between border-b border-[#EAE5DA] bg-[#FFFDF7] px-6 py-4">
-              <div>
-                <h2 className="font-display text-lg font-extrabold text-[#292D32]">
-                  Select Delivery &amp; Market Location
-                </h2>
-                <p className="text-xs text-[#5A626E]">
-                  36 Nigerian States + FCT Abuja · 774 Official LGAs &amp;
-                  Recognised Areas
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setOpen(false)}
-                aria-label="Close location selector"
-                className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#EAE5DA] bg-white text-[#5A626E] hover:text-[#292D32] cursor-pointer"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
+        {/* Level 2: LGA Dropdown Trigger (shown after a state is selected) */}
+        {value.state && lgasForCurrentState.length > 0 && (
+          <button
+            ref={lgaBtnRef}
+            type="button"
+            onClick={() => toggleMenu('lga')}
+            aria-haspopup="listbox"
+            aria-expanded={openMenu === 'lga'}
+            aria-label={`Select Local Government Area, currently ${
+              value.lga ?? 'All LGAs'
+            }`}
+            className={`${triggerBase} ${getBorderClass(openMenu === 'lga')} ${
+              isNavbar
+                ? 'max-w-[140px]'
+                : 'flex-1 min-w-[125px]'
+            }`}
+          >
+            <span
+              className={`truncate ${
+                value.lga ? 'font-semibold text-[#292D32]' : 'text-[#5A626E]'
+              }`}
+            >
+              {value.lga ?? 'Select LGA'}
+            </span>
+            <ChevronDown
+              className={`${
+                isNavbar ? 'h-3.5 w-3.5' : 'h-4 w-4'
+              } text-[#6C7480] shrink-0 transition-transform ${
+                openMenu === 'lga' ? 'rotate-180' : ''
+              }`}
+            />
+          </button>
+        )}
 
-            <div className="space-y-5 p-6 max-h-[80vh] overflow-y-auto">
-              {/* Quick Search Across States / LGAs / Areas */}
-              <div>
-                <label className="block text-xs font-semibold text-[#292D32]">
-                  Quick Search Location
-                </label>
-                <div className="relative mt-1.5">
-                  <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6C7480]" />
-                  <input
-                    type="search"
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Type state, LGA, or town (e.g. Ikeja, Lagos Island, Sango-Ota, Kubwa)..."
-                    className="h-11 w-full rounded-xl border border-[#DFD9CC] bg-[#FFFDF7] pl-10 pr-3 text-sm text-[#292D32] focus:border-[#4D91E8] focus:bg-white focus:outline-none"
-                  />
-                </div>
+        {/* Level 3: Area / Neighbourhood Dropdown Trigger (shown only when relevant) */}
+        {value.state && value.lga && areasForCurrentLga.length > 0 && (
+          <button
+            ref={areaBtnRef}
+            type="button"
+            onClick={() => toggleMenu('area')}
+            aria-haspopup="listbox"
+            aria-expanded={openMenu === 'area'}
+            aria-label={`Select area or neighbourhood, currently ${
+              value.area ?? 'All areas'
+            }`}
+            className={`${triggerBase} ${getBorderClass(openMenu === 'area')} ${
+              isNavbar
+                ? 'max-w-[132px]'
+                : 'flex-1 min-w-[120px]'
+            }`}
+          >
+            <span
+              className={`truncate ${
+                value.area ? 'font-semibold text-[#292D32]' : 'text-[#5A626E]'
+              }`}
+            >
+              {value.area ?? 'Select Area'}
+            </span>
+            <ChevronDown
+              className={`${
+                isNavbar ? 'h-3.5 w-3.5' : 'h-4 w-4'
+              } text-[#6C7480] shrink-0 transition-transform ${
+                openMenu === 'area' ? 'rotate-180' : ''
+              }`}
+            />
+          </button>
+        )}
+      </div>
 
-                {searchResults.length > 0 && (
-                  <div className="mt-2 max-h-44 overflow-y-auto rounded-xl border border-[#EAE5DA] bg-[#FFFDF7] divide-y divide-[#F1EDE2]">
-                    {searchResults.map((hit, idx) => (
-                      <button
-                        key={`${hit.displayLabel}-${idx}`}
-                        type="button"
-                        onClick={() => {
-                          setDraft({
-                            state: hit.state,
-                            lga: hit.lga,
-                            area: hit.area,
-                          });
-                          setSearchQuery('');
-                        }}
-                        className="flex w-full items-center justify-between px-3.5 py-2.5 text-left text-xs hover:bg-[#FEF6DC] transition-colors cursor-pointer"
-                      >
-                        <span className="font-semibold text-[#292D32]">
-                          {hit.displayLabel}
-                        </span>
-                        <span className="text-[11px] font-medium text-[#5A626E]">
-                          {hit.levelLabel}
-                        </span>
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
-
-              {/* 3-Level Cascading Selection */}
-              <div className="space-y-4 border-t border-[#F1EDE2] pt-4">
-                {/* Level 1: State / FCT */}
-                <div>
-                  <label className="block text-xs font-semibold text-[#292D32]">
-                    Level 1 — State or FCT ({NIGERIAN_STATES.length} available)
-                  </label>
-                  <select
-                    value={draft.state}
-                    onChange={(e) =>
-                      setDraft({
-                        state: e.target.value,
+      {/* Compact Viewport-Safe Dropdown List */}
+      {openMenu &&
+        coords &&
+        createPortal(
+          <div
+            ref={dropdownRef}
+            role="listbox"
+            aria-label={
+              openMenu === 'state'
+                ? 'Nigerian States and FCT'
+                : openMenu === 'lga'
+                ? `Local Government Areas in ${value.state}`
+                : `Areas in ${value.lga}`
+            }
+            style={{
+              position: 'fixed',
+              top: coords.top,
+              bottom: coords.bottom,
+              left: coords.left,
+              width: coords.width,
+              maxHeight: coords.maxHeight,
+            }}
+            className="z-50 overflow-y-auto overscroll-contain rounded-xl border border-[#DFD9CC] bg-white py-1.5 shadow-lg"
+          >
+            {openMenu === 'state' &&
+              NIGERIAN_STATES.map((st) => {
+                const isSelected =
+                  st.name.toLowerCase() === value.state.toLowerCase();
+                return (
+                  <button
+                    key={st.code}
+                    type="button"
+                    role="option"
+                    aria-selected={isSelected}
+                    onClick={() => {
+                      onChange({
+                        state: st.name,
                         lga: null,
                         area: null,
-                      })
-                    }
-                    className="mt-1.5 h-11 w-full rounded-xl border border-[#DFD9CC] bg-white px-3.5 text-sm font-semibold text-[#292D32] focus:border-[#4D91E8] focus:outline-none cursor-pointer"
+                      });
+                      setOpenMenu(null);
+                    }}
+                    className={`flex min-h-[40px] w-full items-center justify-between gap-2 px-3.5 py-2 text-left text-sm transition-colors cursor-pointer ${
+                      isSelected
+                        ? 'bg-[#FEF6DC] font-semibold text-[#292D32]'
+                        : 'text-[#292D32] hover:bg-[#FFFDF7] active:bg-[#FEF6DC]'
+                    }`}
                   >
-                    {NIGERIAN_STATES.map((st) => (
-                      <option key={st.code} value={st.name}>
-                        {st.name} ({st.lgas.length}{' '}
-                        {st.code === 'FC' ? 'Area Councils' : 'LGAs'})
-                      </option>
-                    ))}
-                  </select>
-                </div>
+                    <span className="truncate">{st.name}</span>
+                    {isSelected && (
+                      <Check className="h-4 w-4 shrink-0 text-[#F47745]" />
+                    )}
+                  </button>
+                );
+              })}
 
-                {/* Level 2: LGA */}
-                <div>
-                  <label className="block text-xs font-semibold text-[#292D32]">
-                    Level 2 — Local Government Area ({lgasForDraftState.length}{' '}
-                    in {draft.state})
-                  </label>
-                  <select
-                    value={draft.lga ?? ''}
-                    onChange={(e) =>
-                      setDraft({
-                        ...draft,
-                        lga: e.target.value || null,
-                        area: null,
-                      })
-                    }
-                    className="mt-1.5 h-11 w-full rounded-xl border border-[#DFD9CC] bg-white px-3.5 text-sm text-[#292D32] focus:border-[#4D91E8] focus:outline-none cursor-pointer"
-                  >
-                    <option value="">
-                      All of {draft.state} (Choose specific LGA...)
-                    </option>
-                    {lgasForDraftState.map((lga) => (
-                      <option key={lga.name} value={lga.name}>
-                        {lga.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                {/* Level 3: Area / Neighbourhood */}
-                <div>
-                  <label className="block text-xs font-semibold text-[#292D32]">
-                    Level 3 — Area / Neighbourhood / Town
-                  </label>
-                  <select
-                    value={draft.area ?? ''}
-                    disabled={!draft.lga || areasForDraftLga.length === 0}
-                    onChange={(e) =>
-                      setDraft({
-                        ...draft,
-                        area: e.target.value || null,
-                      })
-                    }
-                    className="mt-1.5 h-11 w-full rounded-xl border border-[#DFD9CC] bg-white px-3.5 text-sm text-[#292D32] focus:border-[#4D91E8] focus:outline-none disabled:bg-[#F7F5EE] disabled:text-[#8A919C] cursor-pointer"
-                  >
-                    <option value="">
-                      {draft.lga
-                        ? `All areas in ${draft.lga}`
-                        : 'Select an LGA first to pick an area'}
-                    </option>
-                    {areasForDraftLga.map((areaName) => (
-                      <option key={areaName} value={areaName}>
-                        {areaName}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-
-              {/* Active Selection Preview */}
-              <div className="rounded-xl border border-[#EFE3B4] bg-[#FEF6DC] px-4 py-3 text-xs text-[#292D32]">
-                Selected location:{' '}
-                <strong className="font-bold">
-                  {formatSelectedLocation(draft)}
-                </strong>
-                {draft.lga ? ` (${draft.lga} LGA)` : ' (State-wide)'}
-              </div>
-            </div>
-
-            {/* Footer Actions */}
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#EAE5DA] bg-[#FFFDF7] px-6 py-4">
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={handleClear}
-              >
-                <RotateCcw className="h-3.5 w-3.5" />
-                Clear Selection
-              </Button>
-              <div className="flex items-center gap-2">
-                <Button
+            {openMenu === 'lga' && (
+              <>
+                <button
                   type="button"
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => setOpen(false)}
+                  role="option"
+                  aria-selected={value.lga === null}
+                  onClick={() => {
+                    onChange({
+                      state: value.state,
+                      lga: null,
+                      area: null,
+                    });
+                    setOpenMenu(null);
+                  }}
+                  className={`flex min-h-[40px] w-full items-center justify-between gap-2 border-b border-[#F3EFE4] px-3.5 py-2 text-left text-sm transition-colors cursor-pointer ${
+                    value.lga === null
+                      ? 'bg-[#FEF6DC] font-semibold text-[#292D32]'
+                      : 'text-[#525866] hover:bg-[#FFFDF7] active:bg-[#FEF6DC]'
+                  }`}
                 >
-                  Cancel
-                </Button>
-                <Button
+                  <span className="truncate">All LGAs in {shortStateLabel}</span>
+                  {value.lga === null && (
+                    <Check className="h-4 w-4 shrink-0 text-[#F47745]" />
+                  )}
+                </button>
+                {lgasForCurrentState.map((lga) => {
+                  const isSelected =
+                    value.lga?.toLowerCase() === lga.name.toLowerCase();
+                  return (
+                    <button
+                      key={lga.name}
+                      type="button"
+                      role="option"
+                      aria-selected={isSelected}
+                      onClick={() => {
+                        onChange({
+                          state: value.state,
+                          lga: lga.name,
+                          area: null,
+                        });
+                        setOpenMenu(null);
+                      }}
+                      className={`flex min-h-[40px] w-full items-center justify-between gap-2 px-3.5 py-2 text-left text-sm transition-colors cursor-pointer ${
+                        isSelected
+                          ? 'bg-[#FEF6DC] font-semibold text-[#292D32]'
+                          : 'text-[#292D32] hover:bg-[#FFFDF7] active:bg-[#FEF6DC]'
+                      }`}
+                    >
+                      <span className="truncate">{lga.name}</span>
+                      {isSelected && (
+                        <Check className="h-4 w-4 shrink-0 text-[#F47745]" />
+                      )}
+                    </button>
+                  );
+                })}
+              </>
+            )}
+
+            {openMenu === 'area' && (
+              <>
+                <button
                   type="button"
-                  variant="primary"
-                  size="md"
-                  onClick={handleConfirm}
+                  role="option"
+                  aria-selected={value.area === null}
+                  onClick={() => {
+                    onChange({
+                      state: value.state,
+                      lga: value.lga,
+                      area: null,
+                    });
+                    setOpenMenu(null);
+                  }}
+                  className={`flex min-h-[40px] w-full items-center justify-between gap-2 border-b border-[#F3EFE4] px-3.5 py-2 text-left text-sm transition-colors cursor-pointer ${
+                    value.area === null
+                      ? 'bg-[#FEF6DC] font-semibold text-[#292D32]'
+                      : 'text-[#525866] hover:bg-[#FFFDF7] active:bg-[#FEF6DC]'
+                  }`}
                 >
-                  Confirm Location
-                </Button>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
+                  <span className="truncate">All areas in {value.lga}</span>
+                  {value.area === null && (
+                    <Check className="h-4 w-4 shrink-0 text-[#F47745]" />
+                  )}
+                </button>
+                {areasForCurrentLga.map((areaName) => {
+                  const isSelected =
+                    value.area?.toLowerCase() === areaName.toLowerCase();
+                  return (
+                    <button
+                      key={areaName}
+                      type="button"
+                      role="option"
+                      aria-selected={isSelected}
+                      onClick={() => {
+                        onChange({
+                          state: value.state,
+                          lga: value.lga,
+                          area: areaName,
+                        });
+                        setOpenMenu(null);
+                      }}
+                      className={`flex min-h-[40px] w-full items-center justify-between gap-2 px-3.5 py-2 text-left text-sm transition-colors cursor-pointer ${
+                        isSelected
+                          ? 'bg-[#FEF6DC] font-semibold text-[#292D32]'
+                          : 'text-[#292D32] hover:bg-[#FFFDF7] active:bg-[#FEF6DC]'
+                      }`}
+                    >
+                      <span className="truncate">{areaName}</span>
+                      {isSelected && (
+                        <Check className="h-4 w-4 shrink-0 text-[#F47745]" />
+                      )}
+                    </button>
+                  );
+                })}
+              </>
+            )}
+          </div>,
+          document.body
+        )}
     </>
   );
 }

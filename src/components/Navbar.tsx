@@ -56,7 +56,7 @@ export function Navbar() {
 
         {/* Zone 2: Desktop Primary Links */}
         <nav
-          className="hidden xl:flex items-center gap-6"
+          className="hidden xl:flex items-center gap-4 2xl:gap-6"
           aria-label="Primary Navigation"
         >
           {NAV_LINKS.map((item) => (
@@ -78,7 +78,7 @@ export function Navbar() {
         </nav>
 
         {/* Zone 3: Search, Location Selector & Auth Actions */}
-        <div className="hidden lg:flex items-center gap-2.5 shrink-0">
+        <div className="hidden lg:flex items-center gap-2 shrink-0">
           <form
             onSubmit={handleSearch}
             className="relative flex items-center"
@@ -95,7 +95,7 @@ export function Navbar() {
               onFocus={() => setDesktopFocused(true)}
               onBlur={() => setDesktopFocused(false)}
               aria-label="Search building materials"
-              className="h-9 w-44 xl:w-52 rounded-xl border border-[#DFD9CC] bg-[#FFFDF7] pl-9 pr-3 text-xs text-[#292D32] placeholder:text-[#7A818D] focus:border-[#4D91E8] focus:bg-white focus:outline-none"
+              className="h-9 w-40 2xl:w-48 rounded-xl border border-[#DFD9CC] bg-[#FFFDF7] pl-9 pr-3 text-xs text-[#292D32] placeholder:text-[#7A818D] focus:border-[#4D91E8] focus:bg-white focus:outline-none"
             />
             <AnimatedPlaceholder
               visible={searchTerm.length === 0}
@@ -144,14 +144,24 @@ export function Navbar() {
           )}
         </div>
 
-        {/* Tablet/Mobile Quick Location + Menu Trigger */}
+        {/* Tablet/Mobile Quick Auth + Menu Trigger */}
         <div className="flex items-center gap-2 lg:hidden">
-          <LocationSelector
-            value={selectedLocation}
-            onChange={setSelectedLocation}
-            variant="navbar"
-            labelPrefix=""
-          />
+          {currentUser ? (
+            <Link
+              to={dashboardHref}
+              className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[#DFD9CC] bg-[#FFFDF7] px-2.5 text-xs font-semibold text-[#292D32] whitespace-nowrap"
+            >
+              <User className="h-3.5 w-3.5 text-[#4D91E8]" />
+              <span>{currentUser.name.split(' ')[0]}</span>
+            </Link>
+          ) : (
+            <Link
+              to="/auth"
+              className="inline-flex h-9 items-center rounded-xl border border-[#DFD9CC] bg-[#FFFDF7] px-3 text-xs font-semibold text-[#292D32] whitespace-nowrap"
+            >
+              Sign In
+            </Link>
+          )}
 
           <button
             type="button"
@@ -162,6 +172,21 @@ export function Navbar() {
           >
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
+        </div>
+      </div>
+
+      {/* Mobile/Tablet Location Selector Strip (<1024px) */}
+      <div className="lg:hidden border-t border-[#F1EDE2] bg-[#FFFDF7] px-4 py-2 sm:px-6">
+        <div className="mx-auto flex max-w-[1380px] flex-wrap items-center gap-2">
+          <span className="text-[11px] font-semibold text-[#6C7480] whitespace-nowrap">
+            Location:
+          </span>
+          <LocationSelector
+            value={selectedLocation}
+            onChange={setSelectedLocation}
+            variant="navbar"
+            labelPrefix=""
+          />
         </div>
       </div>
 
@@ -185,7 +210,7 @@ export function Navbar() {
 
       {/* Mobile Navigation Drawer */}
       {mobileOpen && (
-        <div className="border-t border-[#EAE5DA] bg-white px-4 pb-6 pt-4 lg:hidden">
+        <div className="max-h-[calc(100vh-7rem)] overflow-y-auto border-t border-[#EAE5DA] bg-white px-4 pb-6 pt-4 lg:hidden">
           <form onSubmit={handleSearch} className="mb-4 flex gap-2">
             <div className="relative flex-1">
               <Search className="pointer-events-none absolute left-3 top-1/2 z-[2] -translate-y-1/2 h-4 w-4 text-[#6C7480]" />

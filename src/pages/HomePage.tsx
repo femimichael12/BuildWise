@@ -122,8 +122,8 @@ export function HomePage() {
                 onSubmit={handleHeroSearch}
                 className="mt-7 rounded-2xl border border-[#DFD9CC] bg-[#FFFDF7] p-2 shadow-xs"
               >
-                <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-                  <div className="relative flex-1">
+                <div className="flex flex-col gap-2 md:flex-row md:flex-wrap md:items-center">
+                  <div className="relative flex-1 min-w-[200px]">
                     <Search className="pointer-events-none absolute left-3.5 top-1/2 z-[2] h-4 w-4 -translate-y-1/2 text-[#6C7480]" />
                     <input
                       type="search"
@@ -141,7 +141,7 @@ export function HomePage() {
                     />
                   </div>
 
-                  <div className="sm:w-56">
+                  <div className="w-full md:w-auto">
                     <LocationSelector
                       value={selectedLocation}
                       onChange={setSelectedLocation}
@@ -153,7 +153,7 @@ export function HomePage() {
                     type="submit"
                     size="lg"
                     variant="primary"
-                    className="h-11"
+                    className="h-11 w-full md:w-auto shrink-0"
                   >
                     Search
                   </Button>
@@ -515,7 +515,7 @@ export function HomePage() {
       <section className="mx-auto max-w-[1380px] px-4 pb-16 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
           {/* Cost Estimator Promo Card */}
-          <div className="flex flex-col justify-between rounded-3xl border border-[#EFE3B4] bg-[#FEF6DC] p-8 sm:p-10">
+          <div className="flex flex-col justify-between rounded-3xl border border-[#EFE3B4] bg-[#FEF6DC] p-6 sm:p-10">
             <div>
               <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-[#F6C945] text-[#292D32]">
                 <Calculator className="h-6 w-6" />
@@ -540,7 +540,7 @@ export function HomePage() {
           </div>
 
           {/* Become a Supplier Card */}
-          <div className="flex flex-col justify-between rounded-3xl border border-[#F6D5C6] bg-[#FDECE4] p-8 sm:p-10">
+          <div className="flex flex-col justify-between rounded-3xl border border-[#F6D5C6] bg-[#FDECE4] p-6 sm:p-10">
             <div>
               <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-[#F47745] text-white">
                 <Store className="h-6 w-6" />

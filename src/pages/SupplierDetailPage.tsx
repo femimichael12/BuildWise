@@ -109,6 +109,7 @@ export function SupplierDetailPage() {
           <Button
             variant={isSaved ? 'primary' : 'outline'}
             onClick={() => toggleSaveSupplier(supplier.id)}
+            className="self-start shrink-0"
           >
             <Bookmark className={`h-4 w-4 ${isSaved ? 'fill-current' : ''}`} />
             {isSaved ? 'Saved Supplier' : 'Save Supplier'}

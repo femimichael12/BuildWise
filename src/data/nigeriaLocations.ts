@@ -1048,7 +1048,11 @@ export const NIGERIAN_STATES: NigerianState[] = RAW_NIGERIA_LOCATIONS.map(
       }))
       .sort((a, b) => a.name.localeCompare(b.name)),
   })
-).sort((a, b) => a.name.localeCompare(b.name));
+).sort((a, b) => {
+  if (a.code === 'FC') return 1;
+  if (b.code === 'FC') return -1;
+  return a.name.localeCompare(b.name);
+});
 
 export function getTotalStateCount(): number {
   return NIGERIAN_STATES.length;
