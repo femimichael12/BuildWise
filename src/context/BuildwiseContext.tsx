@@ -117,6 +117,20 @@ export function BuildwiseProvider({ children }: { children: React.ReactNode }) {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw) as Partial<PersistedState>;
+        const initialMap = new Map(INITIAL_MATERIALS.map((m) => [m.id, m]));
+        const hydratedMaterials = parsed.materials
+          ? parsed.materials.map((mat) => {
+              const latest = initialMap.get(mat.id);
+              if (!latest) return mat;
+              return {
+                ...mat,
+                imageUrl: latest.imageUrl,
+                imageAlt: latest.imageAlt,
+                imageFit: latest.imageFit,
+                visualVariant: latest.visualVariant,
+              };
+            })
+          : INITIAL_MATERIALS;
         return {
           selectedLocation: parsed.selectedLocation ?? DEFAULT_LOCATION,
           savedMaterialIds: parsed.savedMaterialIds ?? [
@@ -129,7 +143,7 @@ export function BuildwiseProvider({ children }: { children: React.ReactNode }) {
           verificationRecords:
             parsed.verificationRecords ?? INITIAL_VERIFICATION_RECORDS,
           suppliers: parsed.suppliers ?? INITIAL_SUPPLIERS,
-          materials: parsed.materials ?? INITIAL_MATERIALS,
+          materials: hydratedMaterials,
           currentUser:
             parsed.currentUser !== undefined ? parsed.currentUser : null,
         };

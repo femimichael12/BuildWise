@@ -12,6 +12,7 @@ import {
 import { useBuildwise } from '../context/BuildwiseContext';
 import { MATERIAL_CATEGORIES } from '../data/categories';
 import { FreshnessBadge } from '../components/FreshnessBadge';
+import { MaterialVisual } from '../components/MaterialVisual';
 import { Button } from '../components/ui/Button';
 import {
   formatDateTime,
@@ -196,15 +197,29 @@ export function SupplierDetailPage() {
                   className="flex flex-col justify-between rounded-2xl border border-[#EAE5DA] bg-white p-5"
                 >
                   <div>
-                    <p className="text-xs font-medium text-[#5A626E]">
-                      {material.categoryName} · {material.unit}
-                    </p>
-                    <Link to={`/materials/${material.id}`}>
-                      <h3 className="mt-1 font-display text-base font-bold text-[#292D32] hover:text-[#4D91E8]">
-                        {material.name}
-                      </h3>
-                    </Link>
-                    <p className="mt-1 text-xs text-[#6C7480]">
+                    <div className="flex items-start gap-3.5">
+                      <Link
+                        to={`/materials/${material.id}`}
+                        className="shrink-0 overflow-hidden rounded-xl border border-[#EAE5DA]"
+                      >
+                        <MaterialVisual
+                          material={material}
+                          compact
+                          className="h-16 w-20"
+                        />
+                      </Link>
+                      <div className="min-w-0">
+                        <p className="text-xs font-medium text-[#5A626E]">
+                          {material.categoryName} · {material.unit}
+                        </p>
+                        <Link to={`/materials/${material.id}`}>
+                          <h3 className="mt-1 font-display text-base font-bold text-[#292D32] hover:text-[#4D91E8] leading-snug">
+                            {material.name}
+                          </h3>
+                        </Link>
+                      </div>
+                    </div>
+                    <p className="mt-3 text-xs text-[#6C7480]">
                       Min. order: {quote.minimumOrder} · Delivery fee:{' '}
                       {quote.deliveryFee !== null
                         ? formatNaira(quote.deliveryFee)

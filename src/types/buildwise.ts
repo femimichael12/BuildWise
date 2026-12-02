@@ -90,18 +90,7 @@ export interface SupplierQuote {
   inStock: boolean;
 }
 
-export type VisualVariant =
-  | 'photo'
-  | 'bua-cement'
-  | 'lafarge-cement'
-  | 'block-6inch'
-  | 'rebar-16mm'
-  | 'cable-reel'
-  | 'upvc-pipe'
-  | 'paint-bucket'
-  | 'sharp-sand'
-  | 'granite-stone'
-  | 'security-door';
+export type VisualVariant = 'photo' | 'placeholder';
 
 export interface Material {
   id: string;
@@ -115,6 +104,8 @@ export interface Material {
   unit: string;
   description: string;
   imageUrl?: string;
+  imageAlt?: string;
+  imageFit?: 'cover' | 'contain';
   visualVariant: VisualVariant;
   galleryNotes: string[];
   technicalSpecs: { label: string; value: string }[];

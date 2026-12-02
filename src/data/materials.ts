@@ -13,7 +13,9 @@ export const INITIAL_MATERIALS: Material[] = [
     unit: '50kg Bag',
     description:
       'High-strength Grade 42.5R Portland Limestone Cement engineered for structural concrete, columns, beams, slab casting, and heavy blockwork across Nigerian builds.',
-    imageUrl: '/src/assets/images/material_cement_sack_1796116110115.jpg',
+    imageUrl: '/images/products/dangote-cement-3x-42-5r-50kg.webp',
+    imageAlt: 'Dangote 3X Cement Grade 42.5R 50kg Portland Limestone Cement bag',
+    imageFit: 'contain',
     visualVariant: 'photo',
     galleryNotes: [
       '50kg moisture-resistant laminated kraft paper sack',
@@ -222,7 +224,7 @@ export const INITIAL_MATERIALS: Material[] = [
     unit: '50kg Bag',
     description:
       'Grade 42.5R Nigerian Portland Limestone Cement ideal for block moulding, mortar rendering, strip foundations, and reinforced concrete works.',
-    visualVariant: 'bua-cement',
+    visualVariant: 'placeholder',
     galleryNotes: ['50kg multi-wall kraft packaging', 'Consistent setting time'],
     technicalSpecs: [
       { label: 'Cement Grade', value: 'CEM II / A-L 42.5R' },
@@ -331,7 +333,10 @@ export const INITIAL_MATERIALS: Material[] = [
     unit: '50kg Bag',
     description:
       'Trusted Nigerian Lafarge Elephant Portland Limestone Cement widely specified for residential slabs, plastering, and masonry across Ogun and Lagos.',
-    visualVariant: 'lafarge-cement',
+    imageUrl: '/images/products/lafarge-elephant-supaset-cement-50kg.webp',
+    imageAlt: 'Lafarge Elephant Supaset 42.5N Portland Limestone Cement 50kg bag',
+    imageFit: 'contain',
+    visualVariant: 'photo',
     galleryNotes: ['50kg Elephant branded kraft sack', 'Fast setting for block & slab casting'],
     technicalSpecs: [
       { label: 'Cement Grade', value: 'CEM II / B-L 42.5N' },
@@ -402,7 +407,9 @@ export const INITIAL_MATERIALS: Material[] = [
     unit: '12m Length',
     description:
       'Thermo-mechanically treated (TMT) 12mm high-yield deformed steel rebar for reinforced concrete slabs, lintels, columns, and retaining walls.',
-    imageUrl: '/src/assets/images/material_steel_rebar_1796116110426.jpg',
+    imageUrl: '/images/products/tmt-iron-rod-12mm.webp',
+    imageAlt: '12mm TMT ribbed high-yield reinforcement steel iron rods',
+    imageFit: 'cover',
     visualVariant: 'photo',
     galleryNotes: [
       'Standard 12-metre full length bar',
@@ -516,7 +523,10 @@ export const INITIAL_MATERIALS: Material[] = [
     unit: '12m Length',
     description:
       'Heavy-gauge 16mm TMT high-yield reinforcement steel bar designed for main structural columns, cantilevered beams, raft foundations, and multi-storey framing.',
-    visualVariant: 'rebar-16mm',
+    imageUrl: '/images/products/tmt-iron-rod-16mm.webp',
+    imageAlt: '16mm heavy-gauge ribbed TMT structural reinforcement steel bar bundle',
+    imageFit: 'cover',
+    visualVariant: 'photo',
     galleryNotes: ['Heavy Y16 structural diameter', 'Full 12m standard mill length'],
     technicalSpecs: [
       { label: 'Diameter', value: '16 mm (Full Y16)' },
@@ -606,7 +616,9 @@ export const INITIAL_MATERIALS: Material[] = [
     unit: 'Per Block',
     description:
       'High-compaction machine-vibrated 9-inch hollow sandcrete blocks cured for 7 days to minimize transit breakage. Standard size for external load-bearing and perimeter walls.',
-    imageUrl: '/src/assets/images/material_hollow_blocks_1796116110819.jpg',
+    imageUrl: '/images/products/hollow-sandcrete-block-9-inch.webp',
+    imageAlt: 'Rows of 9-inch machine-vibrated hollow sandcrete blocks curing in block yard',
+    imageFit: 'cover',
     visualVariant: 'photo',
     galleryNotes: [
       'Uniform machine compaction for clean mortar joints',
@@ -700,7 +712,10 @@ export const INITIAL_MATERIALS: Material[] = [
     unit: 'Per Block',
     description:
       'Precision-vibrated 6-inch hollow sandcrete blocks suited for internal partition walls, upper-floor non-load-bearing walls, and room subdivisions.',
-    visualVariant: 'block-6inch',
+    imageUrl: '/images/products/hollow-sandcrete-block-6-inch.webp',
+    imageAlt: '6-inch hollow sandcrete partition blocks arranged for curing',
+    imageFit: 'cover',
+    visualVariant: 'photo',
     galleryNotes: ['6" × 9" × 18" clean partition profile', 'Low mortar waste'],
     technicalSpecs: [
       { label: 'Dimensions', value: '450mm × 150mm × 225mm' },
@@ -771,7 +786,9 @@ export const INITIAL_MATERIALS: Material[] = [
     unit: 'Per Sheet',
     description:
       'Weatherproof stone-chip coated Aluzinc steel roofing tiles engineered to resist coastal corrosion, heavy tropical downpours, and heat gain.',
-    imageUrl: '/src/assets/images/material_roofing_sheets_1796116111194.jpg',
+    imageUrl: '/images/products/stone-coated-roofing-tile-milano.webp',
+    imageAlt: 'Milano profile stone-coated aluminium roofing tile sheets in charcoal finish',
+    imageFit: 'cover',
     visualVariant: 'photo',
     galleryNotes: [
       'Natural basalt stone granule coating',
@@ -865,7 +882,9 @@ export const INITIAL_MATERIALS: Material[] = [
     unit: 'Per Carton (1.44 sqm)',
     description:
       'High-gloss nano-polished porcelain floor tiles in warm travertine ivory veining. Suitable for living rooms, bedrooms, hallways, and commercial offices.',
-    imageUrl: '/src/assets/images/material_ceramic_tiles_1796116111409.jpg',
+    imageUrl: '/images/products/glazed-porcelain-floor-tile-60x60.webp',
+    imageAlt: '60x60cm glazed polished porcelain floor tile in warm ivory veining',
+    imageFit: 'cover',
     visualVariant: 'photo',
     galleryNotes: ['4 tiles per carton (1.44 sqm coverage)', 'Rectified micro-bevel edge'],
     technicalSpecs: [
@@ -937,7 +956,10 @@ export const INITIAL_MATERIALS: Material[] = [
     unit: '100m Coil',
     description:
       'Flame-retardant PVC insulated pure copper 2.5mm² house wiring cable manufactured to IEC & SON specifications for socket circuits and residential distribution.',
-    visualVariant: 'cable-reel',
+    imageUrl: '/images/products/coleman-2-5mm-single-core-copper-cable.webp',
+    imageAlt: 'Coleman Wires & Cables 2.5mm single-core pure copper 100m coil',
+    imageFit: 'contain',
+    visualVariant: 'photo',
     galleryNotes: ['Full 100-metre factory-sealed coil', 'Available in Red, Black, Blue & Green/Yellow'],
     technicalSpecs: [
       { label: 'Conductor Area', value: '2.5 mm² Pure Copper' },
@@ -1027,7 +1049,10 @@ export const INITIAL_MATERIALS: Material[] = [
     unit: '3m Length',
     description:
       'High-impact unplasticized PVC drainage pipe with integral push-fit socket for residential waste, storm drainage, and soil stacks.',
-    visualVariant: 'upvc-pipe',
+    imageUrl: '/images/products/upvc-drainage-pipe-3-inch.webp',
+    imageAlt: '3-inch 75mm grey heavy-wall uPVC drainage and soil pipes',
+    imageFit: 'contain',
+    visualVariant: 'photo',
     galleryNotes: ['3-metre full length', 'UV-stabilized exterior wall'],
     technicalSpecs: [
       { label: 'Nominal Diameter', value: '75 mm (3 inches)' },
@@ -1098,7 +1123,10 @@ export const INITIAL_MATERIALS: Material[] = [
     unit: '20L Bucket',
     description:
       'All-weather algae-resistant exterior acrylic emulsion formulated for intense tropical sunlight and heavy rainy seasons.',
-    visualVariant: 'paint-bucket',
+    imageUrl: '/images/products/dulux-weathershield-exterior-20l.webp',
+    imageAlt: 'Dulux Weathershield exterior masonry emulsion paint 20-litre drum',
+    imageFit: 'contain',
+    visualVariant: 'photo',
     galleryNotes: ['Factory-sealed 20L drum', 'Anti-fungal tropical formula'],
     technicalSpecs: [
       { label: 'Volume', value: '20 Litres' },
@@ -1169,7 +1197,10 @@ export const INITIAL_MATERIALS: Material[] = [
     unit: '20-Ton Trip',
     description:
       'Silt-free washed sharp river sand delivered by 20-ton tipper truck for concrete mixing, slab casting, and machine block production.',
-    visualVariant: 'sharp-sand',
+    imageUrl: '/images/products/washed-sharp-river-sand-20-tons.webp',
+    imageAlt: '20-ton tipper truck offloading washed sharp river sand',
+    imageFit: 'cover',
+    visualVariant: 'photo',
     galleryNotes: ['Full 20-ton tipper bucket', 'Low clay & salt content'],
     technicalSpecs: [
       { label: 'Load Volume', value: '20 Tons (~13–14 m³)' },
@@ -1240,7 +1271,10 @@ export const INITIAL_MATERIALS: Material[] = [
     unit: '20-Ton Trip',
     description:
       'High-crushing-strength 3/4-inch washed quarry granite for structural reinforced concrete beams, German floors, and suspended slabs.',
-    visualVariant: 'granite-stone',
+    imageUrl: '/images/products/crushed-granite-chippings-20-tons.webp',
+    imageAlt: 'Quarry stockpile of 3/4-inch crushed granite chippings',
+    imageFit: 'cover',
+    visualVariant: 'photo',
     galleryNotes: ['20-ton direct quarry tipper load', 'Clean angular aggregate'],
     technicalSpecs: [
       { label: 'Aggregate Size', value: '19 mm (3/4 Inch)' },
@@ -1311,7 +1345,10 @@ export const INITIAL_MATERIALS: Material[] = [
     unit: 'Per Door Set',
     description:
       'Reinforced double-leaf steel-plated main entrance security door with galvanized frame, 5-point deadbolt cylinder, and wood-grain baked finish.',
-    visualVariant: 'security-door',
+    imageUrl: '/images/products/galvanized-steel-security-door.webp',
+    imageAlt: 'Galvanized steel multi-bolt security entry door set with frame',
+    imageFit: 'contain',
+    visualVariant: 'photo',
     galleryNotes: ['Includes frame, hinges, handle & master keys', 'Scratch-resistant powder coat'],
     technicalSpecs: [
       { label: 'Frame Dimensions', value: '900 × 2100 × 70 mm' },
